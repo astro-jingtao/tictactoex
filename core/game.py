@@ -3,6 +3,12 @@ from core.board import Board
 from core.pieces import Piece
 from core.rules import can_place
 
+class PlayResult:
+    OK = "ok"
+    INVALID_PIECE = "invalid_piece"
+    ILLEGAL_MOVE = "illegal_move"
+    GAME_OVER = "game_over"
+
 class Game:
     def __init__(self):
         self.board = Board()
@@ -31,16 +37,21 @@ class Game:
         return moves
 
     def play(self, r, c, value):
+        if self.winner() is not None:
+            return PlayResult.GAME_OVER
+
         if value not in self.pieces[self.current_player]:
-            raise ValueError("棋子不可用")
+            return PlayResult.INVALID_PIECE
 
         piece = Piece(self.current_player, value)
+
         if not can_place(self.board, r, c, piece):
-            raise ValueError("非法落子")
+            return PlayResult.ILLEGAL_MOVE
 
         self.board.place(r, c, piece)
         self.pieces[self.current_player].remove(value)
         self.current_player *= -1
+        return PlayResult.OK
 
     def winner(self):
         return self.board.check_winner()
