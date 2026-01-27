@@ -3,20 +3,21 @@ from ui.cli import render, show_game_result, show_play_result
 from players.human_cli import HumanCLI
 
 from ai.minimax import MinimaxAI
+from ai.alphabeta import AlphaBetaAI
 from ai.evaluator import Evaluator
 from ai.config import EvalConfig
 
 
 def build_players():
 
-    ai_1 = MinimaxAI(
-        evaluator=Evaluator(EvalConfig),
-        depth=1,
-    )
-
-    ai_2 = MinimaxAI(
+    ai_1 = AlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
         depth=3,
+    )
+
+    ai_2 = AlphaBetaAI(
+        evaluator=Evaluator(EvalConfig),
+        depth=2,
     )
 
     return {

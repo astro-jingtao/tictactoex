@@ -1,5 +1,4 @@
 import math
-import copy
 
 from core.game import Game, GameResult
 
