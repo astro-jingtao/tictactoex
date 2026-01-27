@@ -1,8 +1,11 @@
 import math
 
+from matplotlib.pyplot import flag
+
 from ai.minimax import MinimaxAI
 from ai.move_ordering import order_moves
 from core.game import GameResult
+from ai.global_tt import GlobalTranspositionTable
 
 
 class AlphaBetaAI(MinimaxAI):
@@ -152,7 +155,7 @@ class IterativeDeepeningAlphaBetaAI(AlphaBetaAI):
 
         # Transposition Table
         self.tt = {}
-
+        self.global_tt = GlobalTranspositionTable()
         # Principal Variation move（上一轮搜索得到的最佳走法）
         self.pv_move = None
 
@@ -223,6 +226,9 @@ class IterativeDeepeningAlphaBetaAI(AlphaBetaAI):
 
         # ---------- TT 查询 ----------
         entry = self.tt.get(key)
+        if entry is None:
+            entry = self.global_tt.get(key)
+
         if entry and entry["depth"] >= depth:
             if entry["flag"] == "EXACT":
                 return entry["value"]
@@ -315,11 +321,17 @@ class IterativeDeepeningAlphaBetaAI(AlphaBetaAI):
         else:
             flag = "EXACT"
 
-        self.tt[key] = {
+        entry = {
             "value": value,
             "depth": depth,
             "flag": flag,
             "best_move": best_move,
         }
+
+        self.tt[key] = entry
+
+        # 只写“可靠信息”
+        if flag == "EXACT" and depth >= 2:
+            self.global_tt.put(key, entry)
 
         return value

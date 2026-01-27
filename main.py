@@ -11,12 +11,12 @@ def build_players():
 
     ai_1 = IterativeDeepeningAlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
-        depth=5,
+        depth=7,
     )
 
     ai_2 = IterativeDeepeningAlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
-        depth=5,
+        depth=7,
     )
 
     return {
