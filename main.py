@@ -1,12 +1,22 @@
+from ai.config import EvalConfig
+from ai.evaluator import Evaluator
+from ai.minimax import MinimaxAI
 from core.game import Game, PlayResult
 from players.human_cli import HumanCLI
 from ui.cli import render
 
+
 def main():
     game = Game()
+
+    ai = MinimaxAI(
+        evaluator=Evaluator(EvalConfig),
+        depth=3,
+    )
+
     players = {
         1: HumanCLI(),
-        -1: HumanCLI(),
+        -1: ai,
     }
 
     while True:
@@ -31,6 +41,7 @@ def main():
         elif result == PlayResult.GAME_OVER:
             print("⚠️ 游戏已结束")
             break
+
 
 if __name__ == "__main__":
     main()

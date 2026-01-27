@@ -2,6 +2,8 @@ from typing import Dict
 from core.board import Board
 from core.pieces import Piece
 from core.rules import can_place
+from core.state import GameState
+
 
 class PlayResult:
     OK = "ok"
@@ -9,7 +11,9 @@ class PlayResult:
     ILLEGAL_MOVE = "illegal_move"
     GAME_OVER = "game_over"
 
+
 class Game:
+
     def __init__(self):
         self.board = Board()
         self.current_player = 1
@@ -19,12 +23,14 @@ class Game:
         }
 
     def get_state(self):
-        """给 AI / UI 使用"""
-        return {
-            "board": self.board,
-            "current_player": self.current_player,
-            "remaining_pieces": self.pieces[self.current_player].copy(),
-        }
+        return GameState(
+            board=self.board,
+            current_player=self.current_player,
+            pieces={
+                1: self.pieces[1].copy(),
+                -1: self.pieces[-1].copy(),
+            },
+        )
 
     def legal_moves(self):
         moves = []
