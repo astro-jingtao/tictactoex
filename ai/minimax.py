@@ -1,6 +1,8 @@
 import math
 import copy
 
+from core.game import GameResult
+
 class MinimaxAI:
     def __init__(self, evaluator, depth=3):
         self.depth = depth
@@ -25,7 +27,7 @@ class MinimaxAI:
     def _minimax(self, game, depth, maximizing, root_player):
         state = game.get_state()
 
-        if depth == 0 or state.winner() is not None:
+        if depth == 0 or state.result != GameResult.ONGOING:
             return self.evaluator.evaluate(state, root_player)
 
         moves = game.legal_moves()

@@ -1,46 +1,51 @@
-from ai.config import EvalConfig
-from ai.evaluator import Evaluator
-from ai.minimax import MinimaxAI
-from core.game import Game, PlayResult
+from core.game import Game, GameResult, PlayResult
+from ui.cli import render, show_game_result, show_play_result
 from players.human_cli import HumanCLI
-from ui.cli import render
+
+from ai.minimax import MinimaxAI
+from ai.evaluator import Evaluator
+from ai.config import EvalConfig
 
 
-def main():
-    game = Game()
+def build_players():
 
-    ai = MinimaxAI(
+    ai_1 = MinimaxAI(
+        evaluator=Evaluator(EvalConfig),
+        depth=1,
+    )
+
+    ai_2 = MinimaxAI(
         evaluator=Evaluator(EvalConfig),
         depth=3,
     )
 
-    players = {
-        1: HumanCLI(),
-        -1: ai,
+    return {
+        1: ai_1,
+        -1: ai_2,
     }
+
+
+def main():
+    game = Game()
+    players = build_players()
 
     while True:
         render(game)
 
-        w = game.winner()
-        if w is not None:
-            print("胜者:", "X" if w == 1 else "O")
+        # ---------- 终局 ----------
+        if game.result() != GameResult.ONGOING:
+            show_game_result(game)
             break
 
-        player = players[game.current_player]
-        r, c, v = player.get_move(game)
+        # ---------- 玩家行动 ----------
+        current = game.current_player
+        player = players[current]
+        move = player.get_move(game)
 
-        result = game.play(r, c, v)
+        play_result = game.play(*move)
 
-        if result == PlayResult.OK:
-            continue
-        elif result == PlayResult.INVALID_PIECE:
-            print("❌ 该棋子不可用，请重新选择")
-        elif result == PlayResult.ILLEGAL_MOVE:
-            print("❌ 非法落子，请重新选择")
-        elif result == PlayResult.GAME_OVER:
-            print("⚠️ 游戏已结束")
-            break
+        if play_result != PlayResult.OK:
+            show_play_result(play_result)
 
 
 if __name__ == "__main__":

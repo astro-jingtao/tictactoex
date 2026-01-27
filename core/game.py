@@ -11,6 +11,12 @@ class PlayResult:
     ILLEGAL_MOVE = "illegal_move"
     GAME_OVER = "game_over"
 
+class GameResult:
+    ONGOING = "ongoing"
+    WIN_P1 = "win_p1"
+    WIN_P2 = "win_p2"
+    DRAW = "draw"
+
 
 class Game:
 
@@ -30,6 +36,7 @@ class Game:
                 1: self.pieces[1].copy(),
                 -1: self.pieces[-1].copy(),
             },
+            result=self.result(),
         )
 
     def legal_moves(self):
@@ -43,7 +50,7 @@ class Game:
         return moves
 
     def play(self, r, c, value):
-        if self.winner() is not None:
+        if self.result() != GameResult.ONGOING:
             return PlayResult.GAME_OVER
 
         if value not in self.pieces[self.current_player]:
@@ -61,3 +68,16 @@ class Game:
 
     def winner(self):
         return self.board.check_winner()
+
+    def result(self):
+        winner = self.winner()
+        if winner == 1:
+            return GameResult.WIN_P1
+        if winner == -1:
+            return GameResult.WIN_P2
+
+        # 无赢家，但无合法落子 → 平局
+        if not self.legal_moves():
+            return GameResult.DRAW
+
+        return GameResult.ONGOING
