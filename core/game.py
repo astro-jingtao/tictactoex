@@ -81,3 +81,22 @@ class Game:
             return GameResult.DRAW
 
         return GameResult.ONGOING
+
+    def apply_move(self, r, c, value):
+        """
+        返回撤销所需的信息
+        """
+        prev_piece = self.board.get(r, c)
+        piece = Piece(self.current_player, value)
+
+        self.board.place(r, c, piece)
+        self.pieces[self.current_player].remove(value)
+        self.current_player *= -1
+
+        return prev_piece, value
+
+
+    def undo_move(self, r, c, prev_piece, value):
+        self.current_player *= -1
+        self.board.place(r, c, prev_piece)
+        self.pieces[self.current_player].add(value)

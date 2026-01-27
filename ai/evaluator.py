@@ -1,6 +1,5 @@
 from core.game import GameResult
 
-
 class Evaluator:
     def __init__(self, config):
         self.cfg = config
@@ -10,39 +9,26 @@ class Evaluator:
             return self.cfg.DRAW_SCORE
 
         if state.result == GameResult.WIN_P1:
-            return (
-                self.cfg.WIN_SCORE
-                if root_player == 1
-                else self.cfg.LOSE_SCORE
-            )
+            return self.cfg.WIN_SCORE if root_player == 1 else self.cfg.LOSE_SCORE
 
         if state.result == GameResult.WIN_P2:
-            return (
-                self.cfg.WIN_SCORE
-                if root_player == -1
-                else self.cfg.LOSE_SCORE
-            )
+            return self.cfg.WIN_SCORE if root_player == -1 else self.cfg.LOSE_SCORE
 
         return self._evaluate_mid(state, root_player)
 
     def _evaluate_mid(self, state, player):
-        board = state.board
-        score = 0.0
+        f = state.features()
 
-        for r in range(3):
-            for c in range(3):
-                cell = board.get(r, c)
-                if cell is None:
-                    continue
+        score = (
+            f["material"]
+            * self.cfg.PIECE_WEIGHT
+            * player
+        )
 
-                val = cell.value * self.cfg.PIECE_WEIGHT
-                score += val if cell.owner == player else -val
-
-        center = board.get(1, 1)
-        if center:
+        if f["center_owner"] != 0:
             score += (
                 self.cfg.CENTER_BONUS
-                if center.owner == player
+                if f["center_owner"] == player
                 else -self.cfg.CENTER_BONUS
             )
 
