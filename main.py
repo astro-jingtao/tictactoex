@@ -1,23 +1,22 @@
-from core.game import Game, GameResult, PlayResult
-from ui.cli import render, show_game_result, show_play_result
-from players.human_cli import HumanCLI
-
-from ai.minimax import MinimaxAI
-from ai.alphabeta import AlphaBetaAI
-from ai.evaluator import Evaluator
+from ai.alphabeta import AlphaBetaAI, IterativeDeepeningAlphaBetaAI
 from ai.config import EvalConfig
+from ai.evaluator import Evaluator
+from ai.minimax import MinimaxAI
+from core.game import Game, GameResult, PlayResult
+from players.human_cli import HumanCLI
+from ui.cli import render, show_game_result, show_play_result
 
 
 def build_players():
 
-    ai_1 = AlphaBetaAI(
+    ai_1 = IterativeDeepeningAlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
-        depth=4,
+        depth=5,
     )
 
-    ai_2 = AlphaBetaAI(
+    ai_2 = IterativeDeepeningAlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
-        depth=3,
+        depth=5,
     )
 
     return {
