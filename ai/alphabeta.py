@@ -1,5 +1,7 @@
 import math
+
 from ai.minimax import MinimaxAI
+from ai.move_ordering import order_moves
 from core.game import GameResult
 
 
@@ -54,7 +56,12 @@ class AlphaBetaAI(MinimaxAI):
             return self.evaluator.evaluate(state, root_player)
 
         # 获取所有合法走法
-        moves = game.legal_moves()
+        # moves = game.legal_moves()
+        moves = order_moves(
+            game,
+            game.legal_moves(),
+            maximizing,
+        )
 
         # --------- MAX 层（root_player 行动） ---------
         if maximizing:

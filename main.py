@@ -12,12 +12,12 @@ def build_players():
 
     ai_1 = AlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
-        depth=3,
+        depth=4,
     )
 
     ai_2 = AlphaBetaAI(
         evaluator=Evaluator(EvalConfig),
-        depth=2,
+        depth=3,
     )
 
     return {
